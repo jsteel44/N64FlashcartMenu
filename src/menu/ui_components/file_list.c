@@ -54,12 +54,17 @@ static int format_file_size(char *buffer, int64_t size) {
  * @param selected Index of the currently selected entry.
  */
 void ui_components_file_list_draw(entry_t *list, int entries, int selected) {
-    int starting_position = 0;
+    static int starting_position = 0;
 
-    if (entries > LIST_ENTRIES && selected >= (LIST_ENTRIES / 2)) {
-        starting_position = selected - (LIST_ENTRIES / 2);
-        if (starting_position >= entries - LIST_ENTRIES) {
+    if (selected >= starting_position + LIST_ENTRIES) {
+        starting_position = selected - LIST_ENTRIES + 1;
+        if (starting_position > entries - LIST_ENTRIES) {
             starting_position = entries - LIST_ENTRIES;
+        }
+    } else if (selected < starting_position) {
+        starting_position = selected;
+        if (starting_position < 0) {
+            starting_position = 0;
         }
     }
 
